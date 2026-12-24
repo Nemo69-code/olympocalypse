@@ -27,66 +27,6 @@ JEUX.push({
     c.dbg = { get ecart() { return bouge ? Math.abs(x - z) / (larg / 2) : 9; } }; c.chrono(c.dif(18, 12), () => { while (n < 3) pts.children[n++].className = 'ko'; bouge = false; manche(); }); manche();
   },
 });
-/* ——— 3. Calcul mental ——— */
-function genCalcul(d) {
-  const f = Math.random(); let t, r;
-  if (d < .25) { const a = ri(6, 30), b = ri(3, 19); if (f < .6) { t = `${a} + ${b}`; r = a + b; } else { t = `${a + b} − ${b}`; r = a; } }
-  else if (d < .5) { if (f < .4) { const a = ri(3, 9), b = ri(3, 9); t = `${a} × ${b}`; r = a * b; } else if (f < .7) { const a = ri(25, 79), b = ri(14, 59); t = `${a} + ${b}`; r = a + b; } else { const a = ri(45, 99), b = ri(13, 39); t = `${a} − ${b}`; r = a - b; } }
-  else if (d < .75) { if (f < .35) { const a = ri(3, 9), b = ri(4, 9), k = ri(4, 29); t = `${a} × ${b} + ${k}`; r = a * b + k; } else if (f < .65) { const a = ri(12, 19), b = ri(3, 8); t = `${a} × ${b}`; r = a * b; } else { const b = ri(4, 12), q = ri(6, 15); t = `${b * q} ÷ ${b}`; r = q; } }
-  else { if (f < .3) { const p = pick([5, 10, 15, 20, 25, 30, 75]), k = ri(2, 12) * 20; t = `${p} % de ${k}`; r = p * k / 100; } else if (f < .6) { const a = ri(13, 24), b = ri(6, 9), k = ri(7, 38); t = `${a} × ${b} − ${k}`; r = a * b - k; } else if (f < .8) { const a = ri(13, 25); t = `${a}²`; r = a * a; } else { const a = ri(4, 9), b = ri(6, 12), k = ri(3, 9), m = ri(3, 8); t = `${a} × ${b} + ${k} × ${m}`; r = a * b + k * m; } }
-  const S = new Set([r]); const ec = melange([1, -1, 10, -10, 2, -2, 9, -9, 11, 5, -5]); while (S.size < 4) { const x = r + (ec.length ? ec.pop() : ri(-20, 20)); if (x >= 0) S.add(x); } return { t, r, o: melange([...S]) };
-}
-JEUX.push({
-  id: 'calcul', nom: 'Le péage de Charon', type: 'Calcul mental', but: 'Cinq calculs pour traverser le Styx. Une seule erreur tolérée.', tactile: 'Touche la bonne réponse', clavier: 'Touches 1 à 4',
-  jouer(c) {
-    let n = 0, err = 0; const N = 5, t = h('div.enonce'), boite = h('div.bloc'); c.zone.append(t, boite); const ch = c.chrono(c.dif(27, 22), () => c.fin({ ok: false, grav: .35 + (N - n) * .13, msg: `Charon est parti sans toi, au calcul n° ${n + 1}.` }));
-    const suite = () => { if (err > 1) return c.fin({ ok: false, grav: .4 + (N - n) * .12, msg: 'Deux erreurs : tu nages.' }); if (n >= N) return c.fin({ ok: true, q: .35 + .65 * ch.reste / ch.total - err * .15, msg: err ? 'Traversée réussie, monnaie approximative.' : 'Compte juste. Charon est contrarié.' }); const q = genCalcul(borne(c.d + (n - 2) * .06)); t.textContent = q.t; boite.innerHTML = ''; c.info(`Calcul ${n + 1} sur ${N}`); c.dbg = { bon: q.o.indexOf(q.r) };
-      const g = c.boutons(q.o.map(nombre), (i, b) => { g.gele = true; const ok = q.o[i] === q.r; if (!ok) { err++; g.bs[q.o.indexOf(q.r)].classList.add('juste'); } b.classList.add(ok ? 'juste' : 'faux'); c.eclat(ok); n++; ch.pause = true; c.apres(ok ? 220 : 800, () => { ch.pause = false; suite(); }); }, { parent: boite }); }; suite();
-  },
-});
-/* ——— 4. Suites logiques ——— */
-function genSuite(d) {
-  const F = [
-    () => { const a = ri(2, 12), k = ri(3, 9); return [i => a + k * i, `on ajoute ${k} à chaque fois`]; },
-    () => { const a = ri(60, 95), k = ri(4, 9); return [i => a - k * i, `on retire ${k} à chaque fois`]; },
-    () => { const a = ri(1, 4), k = ri(2, 3); return [i => a * k ** i, `on multiplie par ${k}`]; },
-    () => { const a = ri(1, 9); return [i => a + i * (i + 1) / 2, 'on ajoute 1, puis 2, puis 3…']; },
-    () => { const a = ri(1, 5); return [i => (a + i) ** 2, 'ce sont des carrés qui se suivent']; },
-    () => { const a = ri(1, 5), b = ri(2, 6), s = [a, b]; while (s.length < 8) s.push(s.at(-1) + s.at(-2)); return [i => s[i], 'chaque nombre est la somme des deux précédents']; },
-    () => { const a = ri(1, 4), s = [a]; while (s.length < 8) s.push(s.at(-1) * 2 + 1); return [i => s[i], 'on double et on ajoute 1']; },
-    () => { const a = ri(3, 12), p = ri(4, 9), m = ri(1, p - 1), s = [a]; while (s.length < 8) s.push(s.at(-1) + (s.length % 2 ? p : -m)); return [i => s[i], `on ajoute ${p}, puis on retire ${m}`]; },
-    () => { const a = ri(2, 9), b = ri(20, 40), k = ri(2, 5), l = ri(2, 5); return [i => i % 2 ? b - l * (i >> 1) : a + k * (i >> 1), 'deux suites sont entrelacées, une case sur deux']; },
-    () => { const a = ri(0, 3); return [i => (i + 1) * (i + 2) + a, 'l’écart augmente de 2 à chaque fois']; },
-    () => { const a = ri(0, 3), N1 = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31]; return [i => N1[i + a], 'ce sont les nombres premiers']; },
-    () => { const a = ri(3, 7), k = ri(1, a - 1), s = [a]; while (s.length < 8) s.push(s.length % 2 ? s.at(-1) * 2 : s.at(-1) - k + (s.at(-1) <= k ? k * 2 : 0)); return s.every((x, i) => !i || (i % 2 ? x === s[i - 1] * 2 : x === s[i - 1] - k)) ? [i => s[i], `on double, puis on retire ${k}`] : [i => a + i * i, 'on ajoute 1, puis 3, puis 5…']; },
-  ];
-  const [f, e] = pick(d < .22 ? F.slice(0, 4) : d < .5 ? F.slice(2, 8) : F.slice(5))(); const n = d > .6 ? 6 : 5, s = Array.from({ length: n }, (_, i) => f(i)), r = f(n), S = new Set([r]), dd = Math.abs(s[n - 1] - s[n - 2]) || 3;
-  for (const x of melange([r + 1, r - 1, r + 2, r - 2, s[n - 1] + dd, r + dd, r - 3, r + 10])) if (S.size < 4 && x > 0) S.add(x); while (S.size < 4) S.add(r + ri(3, 20)); return { s, r, e, o: melange([...S]) };
-}
-JEUX.push({
-  id: 'suite', nom: 'L’oracle détraqué', type: 'Logique', but: 'Trouve le nombre qui suit, à chaque suite. Aucune erreur permise.', tactile: 'Touche la bonne réponse', clavier: 'Touches 1 à 4',
-  jouer(c) {
-    let n = 0, bon = 0; const NS = c.d > .5 ? 3 : 2, b = h('div.bloc'); c.zone.append(b); const ch = c.chrono(NS * c.dif(14, 11), () => c.fin({ ok: false, grav: bon ? .5 : .75, msg: 'L’oracle s’est rendormi.' }));
-    const suite = () => { if (n >= NS || bon < n) return c.fin({ ok: bon === NS, q: .4 + .6 * ch.reste / ch.total, grav: .85 - .4 * bon / NS, msg: bon === NS ? 'L’oracle valide.' : `Erreur à la suite n° ${n}.` }); const q = genSuite(c.d); b.innerHTML = ''; c.info(`Suite ${n + 1} sur ${NS}`); const e = h('p.explique'); b.append(h('div.suite', {}, ...q.s.map(x => h('b', nombre(x))), h('b.trou', '?')), e); c.dbg = { bon: q.o.indexOf(q.r) };
-      const g = c.boutons(q.o.map(nombre), (i, x) => { g.gele = true; const ok = q.o[i] === q.r; if (ok) bon++; else g.bs[q.o.indexOf(q.r)].classList.add('juste'); x.classList.add(ok ? 'juste' : 'faux'); $('.trou', b).textContent = nombre(q.r); e.textContent = `Règle : ${q.e}.`; c.eclat(ok); n++; ch.pause = true; c.apres(ok ? 1000 : 2000, () => { ch.pause = false; suite(); }); }, { parent: b }); }; suite();
-  },
-});
-/* ——— 5. Portes menteuses ——— */
-function genPortes(n, k) {
-  /* k inscriptions vraies exactement ; on ne garde que les énigmes à solution unique. */
-  const L = 'ABCD'; for (let essai = 0; essai < 4000; essai++) {
-    const S = Array.from({ length: n }, (_, i) => { const o = pick([...Array(n).keys()].filter(j => j !== i)), f = Math.random(); return f < .24 ? { t: 'Le trésor est ici.', v: q => q === i } : f < .46 ? { t: 'Le trésor n’est pas ici.', v: q => q !== i } : f < .73 ? { t: `Le trésor est en ${L[o]}.`, v: q => q === o } : { t: `Le trésor n’est pas en ${L[o]}.`, v: q => q !== o }; });
-    if (new Set(S.map(s => s.t)).size < n) continue; const ok = [...Array(n).keys()].filter(q => S.filter(s => s.v(q)).length === k); if (ok.length === 1) return { S, r: ok[0] };
-  }
-}
-JEUX.push({
-  id: 'portes', nom: 'Les portes menteuses', type: 'Logique', but: 'Un trésor, plusieurs portes, des inscriptions pas toutes honnêtes. Lis bien la règle.', tactile: 'Touche la bonne porte', clavier: 'Touches 1 à 4',
-  jouer(c) {
-    const n = c.d > .35 ? 4 : 3, k = c.d < .15 ? 1 : pick([1, n - 1, ...(n === 4 ? [2] : [])]), q = genPortes(n, k), regle = k === 1 ? 'UNE SEULE inscription dit vrai.' : k === n - 1 ? 'UNE SEULE inscription ment.' : 'Exactement DEUX inscriptions disent vrai.'; c.zone.append(h('p.regle', regle)); const e = h('p.explique');
-    const ch = c.chrono(c.dif(26, 30), () => { g.bs[q.r].classList.add('juste'); c.fin({ ok: false, grav: .7, msg: `Le trésor était en ${'ABCD'[q.r]}.`, pause: 1700 }); });
-    const g = c.boutons(q.S.map((s, i) => ({ html: `<b>${'ABCD'[i]}</b><span>${s.t}</span>` })), (i, b) => { g.gele = true; ch.pause = true; const ok = i === q.r; b.classList.add(ok ? 'juste' : 'faux'); g.bs[q.r].classList.add('juste'); q.S.forEach((s, j) => g.bs[j].append(h('em' + (s.v(q.r) ? '.vrai' : ''), s.v(q.r) ? 'VRAI' : 'MENT'))); c.eclat(ok); e.textContent = `Le trésor est en ${'ABCD'[q.r]} : c’est la seule place où la règle tient.`; c.fin({ ok, q: .4 + .6 * ch.reste / ch.total, grav: .65, msg: ok ? 'Le trésor est à toi. Il est vide, mais il est à toi.' : 'Derrière cette porte : un minotaure en peignoir.', pause: ok ? 1500 : 2800 }); }, { cols: 2, cls: 'portes' }); c.zone.append(e); c.dbg = { bon: q.r };
-  },
-});
 /* ——— 6. Mémoire des sons et couleurs ——— */
 JEUX.push({
   id: 'lyre', nom: 'La lyre rancunière', type: 'Mémoire', but: 'Regarde et écoute la séquence, puis rejoue-la dans l’ordre.', tactile: 'Touche les cordes', clavier: 'Touches 1 à 6',

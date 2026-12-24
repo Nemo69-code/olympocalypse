@@ -1,6 +1,6 @@
 'use strict';
 /* Cadre commun des mini-jeux : zone, chrono, boutons, résultat.
-   Un mini-jeu = { id, nom, type, but, tactile, clavier, jouer(c) } ; c.d = difficulté de 0 à 1. */
+   Un mini-jeu = { id, nom, type, but, tactile, clavier, tot, jouer(c) } ; c.d = difficulté de 0 à 1. */
 const JEUX = [];
 class Contexte extends Portee {
   constructor(zone, d, finir) { super(); if (window.mesurerZone) mesurerZone(); this.zone = zone; this.d = d; this.finir = finir; this.dbg = {}; const r = zone.getBoundingClientRect(); this.W = Math.round(r.width); this.H = Math.round(r.height); this.barre = $('#chrono i'); this.barre.style.transform = 'scaleX(1)'; $('#chrono').classList.remove('presse'); }
@@ -31,5 +31,5 @@ function boite(g, x, y, w, hh, r, f, l = 4) { g.beginPath(); g.roundRect ? g.rou
 function ecrire(g, t, x, y, s, f = ENCRE, al = 'center') { g.font = `${s}px Lilita, sans-serif`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = f; g.fillText(t, x, y); }
 
 function lancerJeu(jeu, d, zone) {
-  return new Promise(ok => { zone.innerHTML = ''; zone.className = 'zone j-' + jeu.id; $('#info-jeu').textContent = ''; const c = new Contexte(zone, d, ok); if (MODE_TEST) window.__c = c; try { jeu.jouer(c); } catch (e) { console.error(e); c.fermer(); ok({ ok: true, q: .5, grav: 0, msg: 'Épreuve annulée par la direction.' }); } });
+  return new Promise(ok => { zone.innerHTML = ''; zone.className = 'zone j-' + jeu.id; $('#info-jeu').textContent = ''; const c = new Contexte(zone, jeu.tot ? d ** .55 : d, ok); if (MODE_TEST) window.__c = c; try { jeu.jouer(c); } catch (e) { console.error(e); c.fermer(); ok({ ok: true, q: .5, grav: 0, msg: 'Épreuve annulée par la direction.' }); } });
 }
