@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Olympocalypse : le défi ultime</title>
+<meta name="description" content="18 épreuves, 100 points de vie et une enclume. Très peu de mortels arrivent au bout.">
+<meta name="theme-color" content="#23132E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Olympocalypse : le défi ultime">
+<meta property="og:description" content="18 épreuves, 100 points de vie et une enclume. Très peu de mortels arrivent au bout.">
+<meta property="og:url" content="https://nemo69-code.github.io/olympocalypse/">
+<meta property="og:image" content="https://nemo69-code.github.io/olympocalypse/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="stylesheet" href="css/polices.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-phase="menu" data-acte="1">
+<div id="monde" aria-hidden="true">
+  <div id="ciel"></div>
+  <svg id="decor" preserveAspectRatio="xMidYMid slice"></svg>
+  <svg id="acteurs"></svg>
+  <canvas id="particules"></canvas>
+</div>
+<div id="flash" aria-hidden="true"></div>
+<i class="bande haut" aria-hidden="true"></i><i class="bande bas" aria-hidden="true"></i>
+<div id="clic-cine"></div>
+<header id="hud">
+  <div id="hud-tete" aria-hidden="true"></div>
+  <div class="hud-vie"><div class="hud-nom"><b id="hud-nom"></b><span id="hud-pv" aria-live="polite">100</span></div><div class="vie"><u></u><i></i></div><div id="hud-pas" aria-hidden="true"></div></div>
+  <div class="hud-score"><b id="hud-score">0</b><span id="hud-combo"></span></div>
+  <button type="button" id="b-pause" aria-label="Pause et réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+</header>
+<main id="panneau" hidden>
+  <div class="entete"><div id="chrono" role="presentation"><i></i></div><span id="info-jeu" aria-live="off"></span></div>
+  <div id="zone" class="zone"></div>
+</main>
+<section id="ecran"></section>
+<div id="verdict" aria-live="polite"></div>
+<div id="titre-perso"></div>
+<div id="nom-sanction"></div>
+<p id="legende" aria-live="polite"></p>
+<button type="button" id="passer" hidden>Passer</button>
+<aside id="commentaire" aria-live="polite"><span id="styx"></span><p></p></aside>
+<div id="rideau" aria-hidden="true"></div>
+<dialog id="pause"></dialog>
+<div id="tourner"><b>Tourne ton téléphone</b><span>L’arène se joue debout. Le jeu t’attend, en pause.</span></div>
+<noscript>Ce jeu a besoin de JavaScript pour fonctionner.</noscript>
+<script src="js/base.js"></script><script src="js/config.js"></script><script src="js/son.js"></script><script src="js/persos.js"></script><script src="js/scene.js"></script><script src="js/sanctions.js"></script><script src="js/cinematiques.js"></script><script src="js/epreuve.js"></script><script src="js/jeux1.js"></script><script src="js/jeux2.js"></script><script src="js/questions.js"></script><script src="js/classement.js"></script><script src="js/main.js"></script>
+</body>
+</html>
