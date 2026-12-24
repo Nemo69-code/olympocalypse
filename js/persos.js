@@ -1,5 +1,5 @@
 'use strict';
-/* Les huit personnages : dessin, visage, dégâts visibles, et animation de la marionnette.
+/* Les neuf personnages : dessin, visage, dégâts visibles, et animation de la marionnette.
    Repère : (0,0) = le sol entre les deux pieds, y vers le haut = négatif. Tête : (0,0) = le cou. */
 const ENCRE = '#23132E';
 const P = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`;
@@ -16,6 +16,9 @@ const COEUR = (x, y, s, f = '#E8334A') => `<path transform="translate(${x} ${y})
 const trou = (x, y, s = 1, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-17,-8 L-10,-15 L-4,-9 L4,-17 L9,-8 L18,-9 L13,1 L19,9 L8,9 L4,17 L-4,10 L-12,15 L-12,5 L-20,3Z" fill="#FFE9EE" stroke-width="4"/>${COEUR(-6, 0, .9)}${COEUR(7, -2, .8)}${COEUR(1, 9, .7)}</g>`;
 const suie = (x, y, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-16,0 C-18,-9 -8,-13 -2,-9 C5,-15 17,-8 15,1 C19,9 6,13 0,9 C-8,14 -17,8 -16,0Z" fill="${ENCRE}" opacity=".5" stroke="none"/>`;
 const pansement = (x, y, r = 0, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-15" y="-6" width="30" height="12" rx="6" fill="#F6C79B" stroke-width="3"/><rect x="-5" y="-6" width="10" height="12" fill="#FFE6CB" stroke="none"/><path d="M-10,-1h.1M-10,2h.1M10,-1h.1M10,2h.1" stroke-width="2.4"/></g>`;
+
+/* Le flacon de Titou, dans sa main et dans sa cinématique. */
+const FLACON = P('M-7,-52 L7,-52 L7,-36 Q22,-28 22,-10 Q22,10 0,10 Q-22,10 -22,-10 Q-22,-28 -7,-36Z', '#DDF7F2') + P('M-19,-14 Q-8,-20 0,-14 Q10,-8 19,-14 Q22,8 0,8 Q-22,8 -19,-14Z', '#5FE04A', NS) + C(-7, -4, 3.4, '#D6FFC9', NS) + C(7, -2, 2.4, '#D6FFC9', NS) + R(-8, -62, 16, 12, 3, '#B8793F', 'stroke-width="4"');
 
 const PERSOS = [
   /* 1 ————————————————————————————————————————— */
@@ -212,6 +215,34 @@ const PERSOS = [
       + C(-17, -92, 15, '#C6D2DE') + C(17, -92, 15, '#C6D2DE') + C(-17, -92, 9, '#9EE3FF', 'stroke-width="3"') + C(17, -92, 9, n > 1 ? '#5E7480' : '#9EE3FF', 'stroke-width="3"') + (n > 1 ? L('M11,-98 L18,-92 L14,-88 L23,-84', 2.4, '#fff') : ''),
     objet: () => '',
     ko: 'C’était prévu.', entree: 'crash',
+  },
+  /* 9 ————————————————————————————————————————— */
+  {
+    id: 'titou', nom: 'Titou Golio', court: 'Titou', titre: 'Charlatan ambulant, diplômé de nulle part',
+    histoire: 'Il vend le même flacon contre la calvitie, les impôts et les fantômes. L’effet secondaire le plus connu, c’est sa coiffure.',
+    cri: '« Satisfait ou… attendez, où est passée la sortie ? »', voix: 215, fond: '#1F9E8F', clair: '#FF8AC2',
+    peau: '#FBE3D0', bras: { l: 46, ep: 18, coul: '#FF8A1F', manche: ['#8E3FD1', 52], x: 49, main: '#FBE3D0', m: 12 },
+    jambes: { x: 19, hanche: -82, ep: 18, coul: '#FFD21F', manche: ['#E8334A', 52] },
+    pied: () => P('M-14,-11 L10,-11 Q26,-8 36,-13 Q41,-6 33,3 L-14,3Z', '#2F7DE1', 'stroke-width="4"') + C(37, -13, 5, '#FFD21F', 'stroke-width="3.5"'),
+    cou: -196, taille: 1,
+    torse: () => P('M-34,-100 L-62,-40 L-40,-52 L-28,-34 L-14,-84Z', '#2FB56A') + P('M34,-100 L62,-40 L40,-52 L28,-34 L14,-84Z', '#2F7DE1')
+      + P('M-47,-196 Q0,-211 47,-196 Q56,-145 42,-84 Q0,-70 -42,-84 Q-56,-145 -47,-196Z', '#FFF9EC')
+      + P('M-22,-203 L0,-150 L22,-203 L30,-200 L27,-79 Q0,-72 -27,-79 L-30,-200Z', '#FFD21F') + [[-15, -164], [15, -164], [-14, -128], [14, -128], [-13, -96], [13, -96]].map(([x, y], i) => C(x, y, 5, ['#E8334A', '#2F7DE1', '#2FB56A'][i % 3], NS)).join('') + L('M0,-150 L0,-76', 3.5) + C(0, -138, 3.6, ENCRE, NS) + C(0, -112, 3.6, ENCRE, NS)
+      + P('M-47,-197 L-24,-205 L-17,-150 L-25,-78 L-42,-84 Q-56,-145 -47,-197Z', '#8E3FD1') + P('M47,-197 L24,-205 L17,-150 L25,-78 L42,-84 Q56,-145 47,-197Z', '#E8334A')
+      + P('M-48,-138 L-28,-142 L-25,-116 L-46,-112Z', '#2FD0C4', 'stroke-width="3.5" stroke-dasharray="6 6"') + P('M28,-122 L47,-124 L44,-98 L27,-97Z', '#FF8A1F', 'stroke-width="3.5" stroke-dasharray="6 6"')
+      + P('M-44,-198 L-22,-207 L-14,-164 L-32,-172Z', '#FF8AC2') + P('M44,-198 L22,-207 L14,-164 L32,-172Z', '#2FD0C4') + OMBRE('M47,-197 L38,-201 Q44,-140 33,-80 L42,-84 Q56,-145 47,-197Z')
+      + P('M0,-191 L-27,-206 L-29,-176Z', '#2F7DE1', 'stroke-width="4"') + P('M0,-191 L27,-206 L29,-176Z', '#2F7DE1', 'stroke-width="4"') + C(-19, -191, 3.4, '#fff', NS) + C(19, -191, 3.4, '#fff', NS) + C(0, -191, 7, '#FFD21F', 'stroke-width="4"'),
+    trous: [[-34, -96], [33, -152], [4, -92]],
+    dos: n => n > 3 ? P('M-36,-60 L-56,-74 L-42,-84 L-58,-104 L-34,-104 L-30,-124 L-12,-110 L2,-128 L14,-110 L32,-122 L34,-102 L54,-98 L42,-82 L52,-68 L36,-60Z', '#1D1822')
+      : P('M-36,-50 L-62,-56 L-48,-70 L-74,-84 L-52,-92 L-68,-118 L-42,-112 L-46,-142 L-22,-124 L-12,-151 L4,-126 L24,-149 L28,-122 L52,-138 L46,-110 L72,-112 L54,-90 L75,-78 L49,-68 L60,-52 L36,-50Z', '#1D1822'),
+    tete: () => C(-37, -56, 8, '#FBE3D0') + C(37, -56, 8, '#FBE3D0') + P('M-36,-62 Q-38,-98 0,-98 Q38,-98 36,-62 Q37,-28 0,-6 Q-37,-28 -36,-62Z', '#FBE3D0') + OMBRE('M12,-98 Q38,-96 36,-62 Q37,-28 0,-6 Q25,-26 25,-60 Q26,-86 12,-98Z')
+      + E(-23, -41, 8, 5, '#FFA9A0', NS) + E(23, -41, 8, 5, '#FFA9A0', NS) + L('M-3,-55 Q8,-45 -2,-42', 3.5) + C(-38, -46, 4.5, '#FFD21F', 'stroke-width="3"') + P('M-6,-10 L6,-10 L0,4Z', '#1D1822', 'stroke-width="3"'),
+    moustache: n => L('M-2,-34 Q-13,-40 -22,-33 Q-31,-27 -35,-37', 4.5) + (n > 2 ? L('M2,-34 Q13,-40 22,-33 L30,-24', 4.5) : L('M2,-34 Q13,-40 22,-33 Q31,-27 35,-37', 4.5)),
+    yeux: { x: 16, y: -65, r: 11, iris: '#7A4A26' }, bouche: { x: 0, y: -23, w: 13 }, sourcil: ['#1D1822', 6],
+    devant: n => n > 3 ? P('M-37,-76 Q-38,-104 0,-106 Q38,-104 37,-76 L24,-88 L10,-82 L-6,-90 L-20,-82Z', '#1D1822')
+      : P('M-39,-70 Q-44,-108 0,-112 Q44,-108 39,-70 L32,-92 L22,-86 L11,-98 L-1,-87 L-12,-98 L-22,-86 L-32,-92Z', '#1D1822') + L('M-24,-101 L-16,-113 M6,-103 L16,-116', 3.5, '#5A5168'),
+    objet: () => FLACON,
+    ko: 'Ni repris, ni échangé.', entree: 'foire',
   },
 ];
 const persoPar = id => PERSOS.find(p => p.id === id) || PERSOS[0];

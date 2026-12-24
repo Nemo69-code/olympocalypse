@@ -48,6 +48,16 @@ const ENTREES = {
     dire('« Tout est sous contrô— »'); await po.animer(560, e => { m.x = mix(S.W / 2 + 100, 0, e); m.y = mix(-S.H, 0, e); m.rot = e * -500; }, 'in'); m.opacite = 0; m.rot = 0; Son.jouer('explosion'); S.secouer(30); S.flash('#fff', 220); const c = S.acc('cratere', { x: 0, y: 4, ech: 1.3 }, 'fond'); S.jeter('fumee', 0, -10, 16, { force: .55, coul: '#A9C97A', g: 0, taille: 19 }); S.jeter('plume', 0, -80, 22, { force: .8, coul: '#fff', g: .0004, vie: 2000, taille: 15 }); await po.attendre(850);
     const e0 = m.ech; m.opacite = 1; m.sansOmbre = false; m.jouer('salut', 'joie'); Son.jouer('monte'); await po.animer(420, e => { m.ech = e0 * Math.max(.05, e); }, 'dos'); dire('« C’était prévu. »'); Son.parler(m.p.voix, 4); await po.attendre(700); m.jouer('triomphe', 'fier'); c.va(po, 300, { op: 0 });
   },
+  /* Titou Golio : démonstration publique, effets secondaires compris. */
+  async foire(po, m, S, dire) {
+    dire('PLACE DU MARCHÉ. STAND NON DÉCLARÉ.'); m.placer(-S.W / 2 - 120, 0); m.jouer('marche', 'fier'); Son.jouer('tambour'); await po.animer(1200, e => m.x = mix(-S.W / 2 - 120, 0, e), 'lin');
+    m.jouer('salut', 'joie'); Son.parler(m.p.voix, 7); dire('« Approchez ! Mon élixir soigne tout, sauf les clients ! »'); await po.attendre(1300);
+    m.objet(false); m.jouer('question', 'joie'); const f = S.acc(`<g>${FLACON}</g>`, { x: 74, y: -250, ech: 1 }); Son.jouer('monte'); await f.va(po, 420, { y: -330, ech: 2.1 }, 'dos'); dire('« Regardez, j’en bois moi-même. »'); await po.attendre(850);
+    await f.va(po, 330, { x: 22, y: -262, ech: 1, rot: -115 }); Son.jouer('plouf'); m.jouer('fige', 'surprise'); S.jeter('rond', 0, -215, 8, { force: .25, coul: ['#5FE04A', '#D6FFC9'], g: -.0006, taille: 9, vie: 900 }); await po.attendre(420); f.fin(); m.jouer('peur', 'peur'); Son.jouer('electrique'); dire('« Tiens. Ça, c’est nouveau. »');
+    for (let i = 0; i < 6; i++) { S.flash(['#5FE04A', '#FF8AC2', '#FFD21F'][i % 3], 100); S.jeter('fumee', 0, -300, 2, { force: .2, coul: ['#5FE04A', '#FF8AC2'], g: 0, taille: 16 }); await po.attendre(120); }
+    Son.jouer('explosion'); S.secouer(24); S.flash('#fff', 260); S.jeter('fumee', 0, -230, 18, { force: .6, coul: ['#5FE04A', '#FF8AC2', '#FFD21F', '#2FD0C4'], g: 0, taille: 22 }); S.jeter('etoile', 0, -260, 18, { force: .8, coul: ['#FFD21F', '#FF8AC2'], taille: 13 }); m.jouer('sonne', 'ko'); await po.attendre(850);
+    dire('Effet secondaire n° 1 : la coiffure.'); m.objet(true); Son.jouer('boing'); m.jouer('triomphe', 'fier'); await po.attendre(900);
+  },
 };
 
 const Cine = {
