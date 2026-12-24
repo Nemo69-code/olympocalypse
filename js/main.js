@@ -34,7 +34,7 @@ const difficulte = i => .08 + .92 * (i / (NB - 1)) ** .9;
 /* ——— Accueil ——— */
 async function accueil() {
   phase('menu'); document.body.dataset.acte = 1; Scene.setDecor('arene'); $('#panneau').hidden = true; RUN = null; const p = pick(PERSOS); Scene.entrer(p); Scene.perso.jouer(pick(['repos', 'danse', 'salut', 'nargue']), 'joie'); Scene.perso.placer(0, 0, 1);
-  const e = ecran(); e.innerHTML = ''; e.className = 'accueil'; const nom = h('input', { id: 'nom', type: 'text', maxlength: 16, autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: 'go', placeholder: 'Ton nom ou un surnom' }); nom.value = Memoire.lire('nom', '');
+  const e = ecran(); e.innerHTML = ''; e.className = 'accueil'; const nom = h('input', { id: 'nom', type: 'text', maxlength: 16, autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: 'go', placeholder: 'Ton nom ou un surnom' }); nom.value = Memoire.lire('nom', ''); nom.onblur = () => setTimeout(() => { scrollTo(0, 0); verifier(); }, 60);
   const go = h('button.principal.geant', { type: 'submit' }, 'Entrer dans l’arène'), erreur = h('p.erreur', { role: 'alert' });
   const f = h('form.depart', {}, h('label', { for: 'nom' }, 'Qui vient se faire humilier ?'), nom, erreur, go);
   e.append(h('div.affiche', {}, h('h1', {}, h('span', 'OLYMPO'), h('span', 'CALYPSE')), h('p.version', 'Version hardcore'), h('p.accroche', '18 épreuves. 100 points de vie. Une enclume.')), f, h('nav.liens', {}, h('button.second', { type: 'button', onclick: () => fenetre('Classement', c => Classement.afficher(c)) }, 'Classement'), h('button.second', { type: 'button', onclick: () => fenetre('Les règles', regles) }, 'Règles'), h('button.second', { type: 'button', onclick: () => fenetre('Le casting', casting) }, 'Personnages'), h('button.second', { type: 'button', onclick: () => fenetre('Réglages', reglages) }, 'Son')));
@@ -45,11 +45,11 @@ async function accueil() {
 const placerMenu = () => { const m = Scene.perso; if (m && document.body.dataset.phase === 'menu') { if (Scene.large) { m.placer(-Scene.W * .27, 0, 1.12); Scene.cam.y = 0; } else { m.placer(0, 0, .86); const f = $('.depart'); solA(f ? f.getBoundingClientRect().top + 4 : innerHeight * .5); } } };
 /* Remonte la caméra pour que le sol arrive à une hauteur donnée de l'écran (téléphone). */
 const solA = (px, po) => { const y = Math.max(0, (innerHeight * Scene.sol - px) / Scene.e); if (po) Scene.zoom(po, 260, { y }); else Scene.cam.y = y; };
-addEventListener('resize', () => { placerMenu(); if (document.body.dataset.phase === 'jeu' && Scene.perso) Scene.perso.placer(Scene.cote, 0, 1); });
+addEventListener('resize', () => { placerMenu(); const n = $('#nom'); if (n && n === document.activeElement) n.scrollIntoView({ block: 'center' }); if (document.body.dataset.phase === 'jeu' && Scene.perso) Scene.perso.placer(Scene.cote, 0, 1); });
 
 /* ——— Fenêtres ——— */
 function fenetre(titre, remplir, fermerTxt = 'Fermer') {
-  Son.init(); Son.jouer('clic'); const d = $('#pause'); d.innerHTML = ''; const corps = h('div.corps'); d.append(h('h2', titre), corps, h('button.principal', { type: 'button', onclick: () => { Son.jouer('clic'); d.close(); } }, fermerTxt)); remplir(corps); d.showModal(); d.scrollTop = 0; return d;
+  Son.init(); Son.jouer('clic'); const d = $('#pause'); d.innerHTML = ''; const corps = h('div.corps'); d.append(h('h2', titre), corps, h('button.principal', { type: 'button', onclick: () => { Son.jouer('clic'); d.close(); } }, fermerTxt)); remplir(corps); if (d.showModal) d.showModal(); else { d.open = true; d.setAttribute('open', ''); d.close = () => { d.removeAttribute('open'); d.open = false; if (d.onclose) d.onclose(); }; } d.scrollTop = 0; return d;
 }
 const regles = c => c.append(h('ul.regles', {}, ...[['100 points de vie.', 'À zéro, c’est fini.'], ['18 épreuves', 'de quelques secondes chacune, de plus en plus dures. La dernière est la pire.'], ['Des questions', 'tombent sans prévenir, dont beaucoup de « Qui a dit ça ? ». Toutes les citations sont réelles.'], ['Chaque erreur se paie.', 'Petite erreur, petite claque. Grosse erreur, météorite.'], ['Trois réussites de suite', 'rendent 4 points de vie et font grimper ton score.'], ['Le personnage est tiré au sort.', 'Aucun n’est avantagé. Ils sont tous également mauvais.']].map(([a, b]) => h('li', {}, h('strong', a), ' ' + b))));
 const casting = c => c.append(h('div.casting', {}, ...PERSOS.map(p => h('article', {}, h('span.tete', { html: portrait(p, 0, 'neutre'), style: `--c:${p.clair}` }), h('div', {}, h('h3', p.nom), h('p.role', p.titre), h('p', p.histoire))))));
@@ -57,7 +57,9 @@ function reglages(c) {
   const b1 = h('button.second', { type: 'button' }), b2 = h('button.second', { type: 'button' }); const maj = () => { b1.textContent = Son.muet ? 'Sons coupés : les remettre' : 'Sons activés : les couper'; b2.textContent = Son.voix ? 'Voix du commentateur activée : la couper' : 'Voix du commentateur coupée : la remettre'; }; b1.onclick = () => { Son.basculer(); maj(); Son.jouer('ok'); }; b2.onclick = () => { Son.basculerVoix(); maj(); if (Son.voix) Son.dire('Je suis de retour. Désolé.'); }; maj(); c.append(h('div.pile', {}, b1, Son.voixPossible ? b2 : h('p.note', 'La voix du commentateur n’est pas disponible sur cet appareil.')));
 }
 $('#b-pause').onclick = () => { if (!RUN || RUN.fini) return; Horloge.gele = true; try { speechSynthesis.pause(); } catch { } document.body.classList.add('en-pause'); const d = fenetre('Pause', c => { reglages(c); $('.pile', c).append(h('button.second.danger', { type: 'button', onclick: () => location.reload() }, 'Abandonner cette partie')); }, 'Reprendre'); d.onclose = () => { d.onclose = null; Horloge.gele = false; document.body.classList.remove('en-pause'); try { speechSynthesis.resume(); } catch { } }; };
-const couche = matchMedia('(orientation: landscape) and (max-height: 460px) and (pointer: coarse)'); const verifier = () => { Horloge.couche = couche.matches; if (!$('#pause').open) Horloge.gele = couche.matches; }; couche.addEventListener('change', verifier); verifier();
+/* Téléphone couché ? On interroge le capteur du téléphone, jamais la forme de la page : le clavier la rétrécit et la ferait passer pour couchée. */
+const estCouche = () => { if (!TACTILE || Math.min(screen.width, screen.height) > 500 || document.activeElement?.matches('input,textarea')) return false; const o = screen.orientation?.type || (typeof window.orientation === 'number' ? (Math.abs(window.orientation) === 90 ? 'landscape' : 'portrait') : ''); return o.startsWith('landscape') && innerWidth > innerHeight; };
+const verifier = () => { const v = estCouche(); Horloge.couche = v; document.body.classList.toggle('couche', v); if (!$('#pause').open) Horloge.gele = v; }; for (const [c, t] of [[window, 'resize'], [window, 'orientationchange'], [screen.orientation, 'change']]) c?.addEventListener?.(t, () => { verifier(); setTimeout(verifier, 350); }); verifier();
 
 /* ——— Tirage au sort du personnage ——— */
 async function tirage(nom) {
@@ -128,6 +130,6 @@ async function partie(nom) {
   let encore; await rideau(async () => { phase('fin'); Scene.setDecor(RUN.gagne ? 'paradis' : 'arene'); if (Scene.large) Scene.perso.placer(-Scene.W * .385, 0, .92); encore = resultats(); }); return encore;
 }
 (async function () {
-  $('#styx').innerHTML = STYX; Scene.init(); await Promise.race([document.fonts.ready.then(() => document.fonts.load('20px Lilita')).catch(() => {}), new Promise(ok => setTimeout(ok, 2500))]); document.body.classList.add('pret'); let nom = null;
+  if (VIEUX) await adapterVieux().catch(() => { }); $('#styx').innerHTML = STYX; Scene.init(); await Promise.race([document.fonts.ready.then(() => document.fonts.load('20px Lilita')).catch(() => {}), new Promise(ok => setTimeout(ok, 2500))]); document.body.classList.add('pret'); let nom = null;
   for (; ;) { if (!nom) nom = await accueil(); const encore = await partie(nom); ecran().innerHTML = ''; if (!encore) nom = null; }
-})();
+})().catch(e => { console.error(e); const s = $('#ecran'); s.className = 'accueil'; s.innerHTML = ''; document.body.classList.add('pret'); s.append(h('div.depart', {}, h('label', 'Le jeu a trébuché tout seul.'), h('button.principal', { type: 'button', onclick: () => location.reload() }, 'Relancer le jeu'))); });

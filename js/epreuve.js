@@ -3,7 +3,7 @@
    Un mini-jeu = { id, nom, type, but, tactile, clavier, jouer(c) } ; c.d = difficulté de 0 à 1. */
 const JEUX = [];
 class Contexte extends Portee {
-  constructor(zone, d, finir) { super(); this.zone = zone; this.d = d; this.finir = finir; this.dbg = {}; const r = zone.getBoundingClientRect(); this.W = Math.round(r.width); this.H = Math.round(r.height); this.barre = $('#chrono i'); this.barre.style.transform = 'scaleX(1)'; $('#chrono').classList.remove('presse'); }
+  constructor(zone, d, finir) { super(); if (window.mesurerZone) mesurerZone(); this.zone = zone; this.d = d; this.finir = finir; this.dbg = {}; const r = zone.getBoundingClientRect(); this.W = Math.round(r.width); this.H = Math.round(r.height); this.barre = $('#chrono i'); this.barre.style.transform = 'scaleX(1)'; $('#chrono').classList.remove('presse'); }
   dif(a, b) { return mix(a, b, this.d); }
   difi(a, b) { return Math.round(mix(a, b, this.d)); }
   info(t) { $('#info-jeu').textContent = t; }
@@ -20,7 +20,7 @@ class Contexte extends Portee {
   touches(f, lie) { this.ecouter(window, 'keydown', e => { if (e.repeat || this.termine || (lie && !lie.isConnected)) return; let k = e.key; if (e.code && /^(Digit|Numpad)[0-9]$/.test(e.code)) k = e.code.slice(-1); if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) e.preventDefault(); f(k, e); }); }
   tape(f) { this.ecouter(this.zone, 'pointerdown', e => { e.preventDefault(); if (!this.termine) f(e); }); this.touches(k => { if (k === ' ' || k === 'Enter') f({}); }); }
   toile(hh = this.H) {
-    const c = h('canvas.toile'), d = Math.min(2, devicePixelRatio || 1); c.style.height = hh + 'px'; this.zone.append(c); const W = this.W; c.width = W * d; c.height = hh * d; const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.lineJoin = g.lineCap = 'round'; return { c, g, W, H: hh };
+    const c = h('canvas.toile'), d = Math.min(2, devicePixelRatio || 1); c.style.height = hh + 'px'; this.zone.append(c); this.zone.classList.add('a-toile'); const W = this.W; c.width = W * d; c.height = hh * d; const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.lineJoin = g.lineCap = 'round'; return { c, g, W, H: hh };
   }
   eclat(ok) { Son.jouer(ok ? 'ok' : 'rate'); this.zone.classList.remove('bon', 'faux'); void this.zone.offsetWidth; this.zone.classList.add(ok ? 'bon' : 'faux'); }
 }

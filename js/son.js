@@ -15,6 +15,8 @@ const Son = (() => {
     ac.resume().catch(() => { });
     setInterval(planifier, 60);
   }
+  /* Un appel ou un verrouillage coupe le son du téléphone : on le relance au toucher suivant. */
+  addEventListener('pointerup', () => { if (ac && ac.state !== 'running') ac.resume().catch(() => { }); });
   function ton(f, dur, { type = 'sine', vol = .3, vers, delai = 0, vib = 0, att = .005, sortie } = {}) {
     if (!ac || coupe) return;
     const t = ac.currentTime + delai, o = ac.createOscillator(), g = ac.createGain();

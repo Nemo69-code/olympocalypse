@@ -11,6 +11,15 @@ const mix = (a, b, t) => a + (b - a) * t;
 const TAU = Math.PI * 2;
 const PARAMS = new URLSearchParams(location.search);
 const MODE_TEST = PARAMS.has('test');
+/* Téléphones un peu anciens : on complète ce qui leur manque. */
+if (![].at) for (const C of [Array, String]) Object.defineProperty(C.prototype, 'at', { value(i) { return this[i < 0 ? this.length + i : i]; }, configurable: true, writable: true });
+const VIEUX = (MODE_TEST && PARAMS.has('vieux')) || !(window.CSS && CSS.supports && CSS.supports('container-type', 'size'));
+/* Sans « container queries » (iPhone sous iOS 15 et avant), les tailles des épreuves sont recalculées à partir de la zone de jeu. */
+async function adapterVieux() {
+  const z = document.querySelector('#zone'), lien = document.querySelector('link[href*="style.css"]'), css = await (await fetch(lien.href)).text();
+  const s = document.createElement('style'); s.textContent = css.replace(/container-type:[^;}]*;?/g, '').replace(/([\d.]+)cq([wh])/g, 'calc(var(--c$2,3.5px)*$1)').replace(/100dvh/g, '100vh'); lien.after(s); lien.disabled = true;
+  const mesure = () => { const c = getComputedStyle(z); z.style.setProperty('--cw', (z.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight)) / 100 + 'px'); z.style.setProperty('--ch', (z.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)) / 100 + 'px'); }; new ResizeObserver(mesure).observe(z); mesure(); window.mesurerZone = mesure;
+}
 const REDUIT = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Espaces insécables à la française, pour ne jamais laisser un « ? » seul à la ligne. */
