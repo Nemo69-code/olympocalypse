@@ -29,7 +29,7 @@ function programme() {
   const n = ri(6, 9), trous = melange([...Array(NB - 1).keys()]).slice(0, n).sort((a, b) => a - b), genres = melange([...Array(Math.ceil(n * .55)).fill(true), ...Array(n).fill(false)].slice(0, n)); const suite = [];
   l.push(boss); l.forEach((j, i) => { suite.push({ jeu: j, i }); const k = trous.indexOf(i); if (k >= 0) suite.push({ question: true, cit: genres[k], i }); }); return suite;
 }
-const difficulte = i => (i / (NB - 1)) ** 1.1;
+const difficulte = i => .08 + .92 * (i / (NB - 1)) ** .9;
 
 /* ——— Accueil ——— */
 async function accueil() {

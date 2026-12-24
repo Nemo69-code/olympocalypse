@@ -103,6 +103,6 @@ function poserQuestion(q, d, zone) {
     zone.innerHTML = ''; zone.className = 'zone j-question'; $('#info-jeu').textContent = q.cit ? 'Citation réelle' : q.th; const c = new Contexte(zone, d, r => ok(r)); if (MODE_TEST) window.__c = c;
     const o = melange(q.o), bon = o.indexOf(q.o[0]); c.dbg = { bon }; zone.append(q.cit ? h('blockquote', q.q) : h('p.enonce.question', q.q)); const rev = h('div.revele', { hidden: '' }); let gb;
     const finir = i => { if (c.repondu) return; c.repondu = true; ch.pause = true; gb.gele = true; const juste = i === bon; if (i >= 0) gb.bs[i].classList.add(juste ? 'juste' : 'faux'); gb.bs[bon].classList.add('juste'); c.eclat(juste); if (Scene.large) Comm.dire(juste ? 'quizOk' : 'quizKo', { duree: 2600 }); rev.hidden = false; rev.append(h('p', h('b', juste ? 'Exact ! ' : i < 0 ? `Trop tard : ${q.o[0]}. ` : `Non : ${q.o[0]}. `), q.e)); const s = h('button.principal', { type: 'button' }, 'Continuer'); rev.append(s); s.focus({ preventScroll: true }); rev.scrollIntoView({ block: 'nearest' }); s.onclick = () => { s.onclick = null; c.fin({ ok: juste, q: juste ? .4 + .6 * ch.reste / ch.total : 0, grav: i < 0 ? .7 : 1, pause: 0 }); }; };
-    gb = c.boutons(o, finir, { cols: 2, cls: 'quiz' }); zone.append(rev); const ch = c.chrono(c.dif(q.cit ? 22 : 20, q.cit ? 16 : 14), () => finir(-1));
+    gb = c.boutons(o, finir, { cols: 2, cls: 'quiz' }); zone.append(rev); const ch = c.chrono(c.dif(9, 6) + (q.q.length + q.o.join('').length) / 20, () => finir(-1)); /* un temps de lecture, puis un temps de réflexion */
   });
 }
